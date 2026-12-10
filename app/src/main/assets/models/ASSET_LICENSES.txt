@@ -1,0 +1,16 @@
+AlienInvaders AR - Asset License & Provenance Manifest
+======================================================
+
+1. 3D Models (Procedural OpenGL ES 3.0 Geometry):
+   - Portal Gate, Portal Core, Normal Alien Interceptor, Boss Dreadnought,
+     Laser Bolt, Explosion Shard, Placement Reticle, Defense Perimeter Ring
+   - Generated procedurally at runtime in com.alieninvaders.ar.ar.MeshFactory.
+   - License: 100% original code/geometry authored for AlienInvaders AR.
+
+2. Textures (app/src/main/assets/textures/):
+   - plane_grid.png (128x128 RGBA sci-fi AR surface grid)
+   - License: 100% original synthesized PNG generated for AlienInvaders AR.
+
+3. Sound Effects (app/src/main/assets/sounds/):
+   - portal_activate.wav, laser.wav, alien_spawn.wav, hit.wav, boss_spawn.wav, victory.wav, game_over.wav
+   - License: 100% original 16-bit 22.05 kHz mono PCM WAVs synthesized for AlienInvaders AR.

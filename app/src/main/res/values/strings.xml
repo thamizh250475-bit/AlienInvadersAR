@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AlienInvaders AR</string>
+    <string name="game_subtitle">ALIEN DEFENSE PROTOCOL</string>
+    <string name="start_game">START MISSION</string>
+    <string name="instructions">BRIEFING</string>
+    <string name="sound_on">AUDIO: ON</string>
+    <string name="sound_off">AUDIO: OFF</string>
+
+    <string name="ar_status_checking">CHECKING ARCORE SENSOR ARRAY…</string>
+    <string name="ar_status_ready">ARCORE READY • OPENGL ES 3.0</string>
+    <string name="ar_status_unsupported">ARCORE NOT SUPPORTED ON THIS DEVICE</string>
+
+    <string name="status_scanning_surface">SCANNING ENVIRONMENT FOR HORIZONTAL SURFACE</string>
+    <string name="status_surface_locked">SURFACE LOCKED — READY TO DEPLOY PORTAL</string>
+    <string name="plane_indicator_searching">PLANE: SEARCHING…</string>
+    <string name="plane_indicator_detected">PLANE: DETECTED</string>
+    <string name="prompt_move_phone_slowly">Point camera at floor or table and move slowly</string>
+    <string name="prompt_tap_to_place">Tap anywhere on the grid to anchor Alien Portal</string>
+
+    <string name="fire">FIRE</string>
+    <string name="pause_title">MISSION PAUSED</string>
+    <string name="resume">RESUME</string>
+    <string name="restart">RESTART</string>
+    <string name="home">HOME</string>
+    <string name="retry">RETRY</string>
+
+    <string name="victory_title">SECTOR SECURED</string>
+    <string name="victory_subtitle">All 3 alien waves and the Dreadnought Boss destroyed!</string>
+    <string name="game_over_title">DEFENSE BREACHED</string>
+    <string name="game_over_subtitle">Your defense perimeter collapsed under alien assault.</string>
+    <string name="new_best_badge">NEW HIGH SCORE!</string>
+    <string name="play_again">REDEPLOY MISSION</string>
+
+    <string name="camera_permission_title">Camera Permission Required</string>
+    <string name="camera_permission_rationale">AlienInvaders AR uses Google ARCore and your device camera to anchor 3D aliens onto real-world surfaces.</string>
+    <string name="ar_error_title">ARCore Initialization Error</string>
+
+    <string name="instructions_title">COMMANDER BRIEFING</string>
+    <string name="instructions_body">1. Scan a well-lit floor or table until the cyan hex grid and targeting reticle appear.\n\n2. Tap the surface to anchor the 3D Alien Portal in real space.\n\n3. Aim the center crosshair at incoming invaders and press FIRE to shoot plasma lasers.\n\n4. Survive 3 escalating waves and destroy the Dreadnought Boss in Wave 3 before invaders breach your defense ring!</string>
+    <string name="close">ACKNOWLEDGED</string>
+</resources>

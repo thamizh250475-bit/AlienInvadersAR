@@ -1,0 +1,21 @@
+# Gradle & Android build artifacts
+.gradle/
+build/
+app/build/
+game-core/build/
+bin/
+*.apk
+*.ap_
+*.aab
+*.dex
+
+# Local machine SDK path
+local.properties
+
+# Eclipse metadata (optional: keep .project/.classpath/eclipse-launches, ignore derived)
+.metadata/
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db

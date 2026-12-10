@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="space_bg">#070D19</color>
+    <color name="space_panel">#CC0C172B</color>
+    <color name="space_panel_solid">#0F1C33</color>
+    <color name="neon_cyan">#00E5FF</color>
+    <color name="neon_cyan_dim">#4000E5FF</color>
+    <color name="neon_green">#00FF9D</color>
+    <color name="neon_purple">#B55CFF</color>
+    <color name="neon_amber">#FFB800</color>
+    <color name="neon_red">#FF3B5C</color>
+    <color name="text_primary">#ECF7FF</color>
+    <color name="text_secondary">#8FA9C7</color>
+    <color name="hud_overlay_dark">#99050B14</color>
+    <color name="damage_flash">#55FF2244</color>
+</resources>

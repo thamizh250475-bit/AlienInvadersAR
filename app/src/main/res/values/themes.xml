@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AlienInvadersAR" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/neon_cyan</item>
+        <item name="colorPrimaryVariant">@color/space_panel_solid</item>
+        <item name="colorOnPrimary">@color/space_bg</item>
+        <item name="colorSecondary">@color/neon_green</item>
+        <item name="android:windowBackground">@color/space_bg</item>
+        <item name="android:statusBarColor">@color/space_bg</item>
+        <item name="android:navigationBarColor">@color/space_bg</item>
+    </style>
+
+    <style name="Theme.AlienInvadersAR.Fullscreen" parent="Theme.AlienInvadersAR">
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <style name="SciFiDialogTheme" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
+        <item name="android:background">@color/space_panel_solid</item>
+    </style>
+</resources>
