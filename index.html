@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlienInvaders AR – Alien Defense Game</title>
+  <meta name="description" content="AlienInvaders AR is an offline 3D Android Augmented Reality alien defense game built in 100% Java, Google ARCore, and OpenGL ES 3.0." />
+  <style>
+    :root {
+      --bg-deep: #070d19;
+      --bg-panel: rgba(15, 28, 51, 0.78);
+      --bg-card: #0c172b;
+      --cyan: #00e5ff;
+      --green: #00ff9d;
+      --purple: #b55cff;
+      --amber: #ffb800;
+      --red: #ff3b5c;
+      --text-main: #ecf7ff;
+      --text-muted: #8fa9c7;
+      --border-glow: rgba(0, 229, 255, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 13, 25, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-glow);
+    }
+
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .brand-hex {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 2px solid var(--cyan);
+      background: radial-gradient(circle, var(--purple) 0%, var(--bg-deep) 75%);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+    }
+
+    nav {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+    }
+
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--cyan);
+    }
+
+    .menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border-glow);
+      color: var(--cyan);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Sections */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .hero {
+      padding: 72px 20px 56px;
+      text-align: center;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--green);
+      border: 1px solid rgba(0, 255, 157, 0.4);
+      background: rgba(0, 255, 157, 0.08);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #ecf7ff 0%, var(--cyan) 55%, var(--green) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, var(--cyan), #00b8d4);
+      color: var(--bg-deep);
+      box-shadow: 0 0 22px rgba(0, 229, 255, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(0, 229, 255, 0.09);
+      color: var(--cyan);
+      border: 1.5px solid var(--cyan);
+    }
+
+    .stats-strip {
+      margin-top: 42px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.3rem;
+      color: var(--cyan);
+    }
+
+    .stat-box span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    section {
+      padding: 56px 0;
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      max-width: 680px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 22px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-3px);
+    }
+
+    .card h3 {
+      color: var(--cyan);
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    /* Interactive Wave Briefing */
+    .wave-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .wave-tab {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-glow);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .wave-tab.active {
+      background: rgba(0, 229, 255, 0.16);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    .wave-tab.boss.active {
+      background: rgba(255, 59, 92, 0.18);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .wave-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .wave-meta {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .wave-meta li {
+      background: rgba(7, 13, 25, 0.7);
+      border-left: 3px solid var(--green);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+
+    /* Tech & Architecture */
+    .tech-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .arch-box {
+      background: #060b14;
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 20px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.86rem;
+      color: #a9d6ff;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-glow);
+      padding: 28px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    footer a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+
+    @media (max-width: 760px) {
+      nav {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 58px;
+        right: 20px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-glow);
+        border-radius: 12px;
+        padding: 14px 18px;
+      }
+
+      nav.open {
+        display: flex;
+      }
+
+      .menu-btn {
+        display: inline-block;
+      }
+
+      .wave-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="starfield"></canvas>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">
+        <span class="brand-hex"></span>
+        ALIENINVADERS AR
+      </a>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">MENU</button>
+      <nav id="mainNav">
+        <a href="#features">Features</a>
+        <a href="#gameplay">Gameplay</a>
+        <a href="#architecture">Architecture</a>
+        <a href="https://github.com/thamizh250475-bit/AlienInvadersAR" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="pill">GOOGLE ARCORE • OPENGL ES 3.0 • 100% JAVA</span>
+      <h1>AlienInvaders AR<br />Alien Defense Game</h1>
+      <p>
+        Anchor a 3D interdimensional alien portal directly onto your real-world floor or table,
+        aim plasma lasers with your phone, and defend your perimeter across three escalating waves
+        culminating in the Dreadnought Boss fight.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/thamizh250475-bit/AlienInvadersAR/releases/latest" target="_blank" rel="noopener">
+          Download APK
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/thamizh250475-bit/AlienInvadersAR" target="_blank" rel="noopener">
+          GitHub Source Code
+        </a>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-box"><strong>100% Java</strong><span>Zero Kotlin / Unity</span></div>
+        <div class="stat-box"><strong>ARCore + ES 3.0</strong><span>Real World Anchors</span></div>
+        <div class="stat-box"><strong>3 Waves + Boss</strong><span>Deterministic Combat</span></div>
+        <div class="stat-box"><strong>100% Offline</strong><span>No Paid APIs or AI</span></div>
+      </div>
+    </section>
+
+    <section id="features" class="container">
+      <h2 class="section-title">Core Game Features</h2>
+      <p class="section-sub">Engineered for smooth ~30 FPS performance on Android devices such as the Vivo T4x 5G.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Real ARCore World Anchoring</h3>
+          <p>Detects horizontal surfaces, renders a textured hex-grid and placement reticle, and pins the 3D portal &amp; invaders to real-world coordinates.</p>
+        </div>
+        <div class="card">
+          <h3>Custom OpenGL ES 3.0 Engine</h3>
+          <p>Procedural VAO/VBO 3D meshes with Fresnel rim lighting, rotating portal vortex, boss shield halo, floating 3D health bars, and explosion shards.</p>
+        </div>
+        <div class="card">
+          <h3>Swept 3D Laser Combat</h3>
+          <p>24-slot pooled laser projectiles use segment-to-sphere collision checks along the live camera aim ray so fast bolts never tunnel through targets.</p>
+        </div>
+        <div class="card">
+          <h3>Offline Sound &amp; High Scores</h3>
+          <p>Includes 7 synthesized WAV sound effects via SoundPool (portal activation, laser, spawn, hit, boss, victory, game over) and SharedPreferences score saving.</p>
+        </div>
+        <div class="card">
+          <h3>Lifecycle &amp; Tracking Resilience</h3>
+          <p>Gracefully handles AR tracking loss, device rotation, pause/resume overlays, duplicate-anchor prevention, and clean OpenGL/anchor resource release.</p>
+        </div>
+        <div class="card">
+          <h3>Eclipse IDE Compatible</h3>
+          <p>Separates pure-Java <code>game-core</code> (with JUnit 4 tests and Eclipse <code>.project</code>/<code>.classpath</code>) from the Android Gradle application module.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameplay" class="container">
+      <h2 class="section-title">Wave &amp; Boss Briefing</h2>
+      <p class="section-sub">Select a wave below to inspect enemy composition, deterministic movement, and tactical stats.</p>
+
+      <div class="wave-tabs">
+        <button class="wave-tab active" data-wave="1">Wave 1: Recon</button>
+        <button class="wave-tab" data-wave="2">Wave 2: Swarm</button>
+        <button class="wave-tab boss" data-wave="3">Wave 3: Dreadnought Boss</button>
+      </div>
+
+      <div class="wave-panel" id="wavePanel">
+        <div>
+          <h3 id="waveTitle" style="color: var(--cyan); font-size: 1.3rem; margin-bottom: 8px;">Wave 1 – Recon Scouts</h3>
+          <p id="waveDesc" style="color: var(--text-muted);">
+            Three normal alien interceptors emerge from the anchored portal and weave deterministically toward your defense ring.
+          </p>
+        </div>
+        <ul class="wave-meta" id="waveMeta">
+          <li>Enemies: 3 Normal Aliens</li>
+          <li>Alien Health: 50 HP (2 laser hits)</li>
+          <li>Spawn Interval: 2.1s • +100 pts each</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="architecture" class="container">
+      <h2 class="section-title">Technology Stack &amp; Architecture</h2>
+      <p class="section-sub">Modular multi-project Gradle structure built for Eclipse IDE editing and ADB deployment.</p>
+
+      <div class="tech-badges">
+        <span class="badge">Java 17</span>
+        <span class="badge">Google ARCore SDK 1.48.0</span>
+        <span class="badge">OpenGL ES 3.0</span>
+        <span class="badge">Android XML Layouts</span>
+        <span class="badge">Gradle 8.14.8</span>
+        <span class="badge">JUnit 4</span>
+        <span class="badge">Eclipse IDE + ADB</span>
+      </div>
+
+      <div class="arch-box">AlienInvadersAR/
+├── game-core/                     # Pure Java engine (zero Android deps, Eclipse JUnit 4 ready)
+│   └── com.alieninvaders.core     # Alien, AlienSpawner, Bullet, CollisionManager, WaveManager, GameManager
+├── app/                           # Android ARCore + OpenGL ES 3.0 application
+│   ├── com.alieninvaders.ar.ar    # ARSessionManager, ARRenderer, PlaneManager, AnchorManager, MeshFactory
+│   ├── com.alieninvaders.ar.ui    # GameHUD, GameOverActivity
+│   ├── com.alieninvaders.ar.audio # SoundManager (7 offline WAV effects)
+│   └── com.alieninvaders.ar.data  # ScoreManager (SharedPreferences persistence)
+├── eclipse-launches/              # One-click Eclipse .launch configs (Tests, APK Build, ADB Install)
+└── index.html                     # GitHub Pages project showcase</div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      AlienInvaders AR – Built in 100% Java &amp; OpenGL ES 3.0 •
+      <a href="https://github.com/thamizh250475-bit/AlienInvadersAR" target="_blank" rel="noopener">Repository</a> •
+      <a href="https://github.com/thamizh250475-bit/AlienInvadersAR/releases/latest" target="_blank" rel="noopener">Releases</a>
+    </p>
+  </footer>
+
+  <script>
+    // Mobile navigation toggle
+    const menuBtn = document.getElementById("menuBtn");
+    const mainNav = document.getElementById("mainNav");
+    menuBtn.addEventListener("click", () => mainNav.classList.toggle("open"));
+
+    // Interactive Wave Briefing tabs
+    const waveData = {
+      1: {
+        title: "Wave 1 – Recon Scouts",
+        color: "#00e5ff",
+        desc: "Three normal alien interceptors emerge from the anchored portal and weave deterministically toward your defense ring.",
+        items: [
+          "Enemies: 3 Normal Aliens",
+          "Alien Health: 50 HP (2 laser hits)",
+          "Spawn Interval: 2.1s • +100 pts each"
+        ]
+      },
+      2: {
+        title: "Wave 2 – Assault Swarm",
+        color: "#00ff9d",
+        desc: "Faster interceptors with reinforced armor and wider sinusoidal weave. +10 HP shield recharge granted at wave start.",
+        items: [
+          "Enemies: 5 Normal Aliens",
+          "Alien Health: 75 HP (3 laser hits)",
+          "Spawn Interval: 1.6s • +10 HP Shield Bonus"
+        ]
+      },
+      3: {
+        title: "Wave 3 – Dreadnought Boss Finale",
+        color: "#ff3b5c",
+        desc: "Three elite scouts escort the massive horned Dreadnought Boss with a rotating energy shield halo.",
+        items: [
+          "Enemies: 3 Elite Aliens (100 HP) + 1 Boss (300 HP)",
+          "Boss Damage: 35 HP on perimeter breach",
+          "Boss Reward: +500 pts • Triggers Victory"
+        ]
+      }
+    };
+
+    const tabs = document.querySelectorAll(".wave-tab");
+    const waveTitle = document.getElementById("waveTitle");
+    const waveDesc = document.getElementById("waveDesc");
+    const waveMeta = document.getElementById("waveMeta");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        const w = waveData[tab.dataset.wave];
+        waveTitle.textContent = w.title;
+        waveTitle.style.color = w.color;
+        waveDesc.textContent = w.desc;
+        waveMeta.innerHTML = w.items.map((item) => `<li>${item}</li>`).join("");
+      });
+    });
+
+    // Lightweight animated starfield background
+    const canvas = document.getElementById("starfield");
+    const ctx = canvas.getContext("2d");
+    const stars = Array.from({ length: 65 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.6 + 0.4,
+      speed: Math.random() * 0.0004 + 0.00015
+    }));
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(0, 229, 255, 0.55)";
+      for (const s of stars) {
+        s.y += s.speed;
+        if (s.y > 1) s.y = 0;
+        ctx.beginPath();
+        ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+  </script>
+</body>
+</html>
